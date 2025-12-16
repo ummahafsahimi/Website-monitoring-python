@@ -1,7 +1,8 @@
-# Capstone Project 6
+# Project: Website Monitoring and Recovery with Python
 
-## Website Monitoring and Recovery with Python
-
+I have built a python script with which I can monitor my application website. It can access my Linode server, check my application status. \n
+If there is any server connection issue it will send notification to my email
+If any connection issue, it can restart the container and fix the issue.
 
 ## Technologies I have used here:
 **Python 
@@ -9,10 +10,6 @@
   Docker
   Linux**
 
-## What I have build
-I have built a python script with which I can monitor my application website. It can access my Linode server, check my application status. \n
-If there is any server connection issue it will send notification to my email
-If any connection issue, it can restart the container and fix the issue.
 
 ## What I have learned:
   
