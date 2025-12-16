@@ -4,12 +4,13 @@ import os
 import paramiko
 import linode_api4
 import time
+import schedule
 
 EMAIL = os.environ.get('EMAIL_ADDRESS')
 PASS = os.environ.get('EMAIL_PASSWORD')
 LINODE_TOKEN = os.environ.get('LINODE_TOKEN')
 
-#print(response.text)
+
 def send_email(email_msg):
     print("Sending email...")
     with smtplib.SMTP('smtp.gmail.com', 587) as smtp:
@@ -41,22 +42,28 @@ def restart_server_and_container():    #restart Linode server
             restart_container()
             break
 
+def monitor_application():
+    try:
+        response = requests.get('http://172-105-4-177.ip.linodeusercontent.com:8080/')
+        if response.status_code == 200:
+            print("App running successfully")
 
-try:
-    response = requests.get('http://172-105-4-177.ip.linodeusercontent.com:8080/')
-    if response.status_code == 200:
-        print("App running successfully")
+        else:
+            print("App running failed! Fix it")
+            mssg = f'Application returned {response.status_code}. Restart the application'
+            send_email(mssg)
+            restart_container()
 
-    else:
-        print("App running failed! Fix it")
-        mssg = f'Application returned {response.status_code}. Restart the application'
+    except Exception as ex:
+        print(f"connection error occurred: {ex}")
+        mssg = "Application not accessible"
         send_email(mssg)
-        restart_container()
+        restart_server_and_container()
 
-except Exception as ex:
-    print(f"connection error occurred: {ex}")
-    mssg = "Application not accessible"
-    send_email(mssg)
-    restart_server_and_container()
+schedule.every(5).seconds.do(monitor_application)
+
+while True:
+    schedule.run_pending()
+
 
 
